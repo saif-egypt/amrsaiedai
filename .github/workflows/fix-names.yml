@@ -1,0 +1,21 @@
+name: fix-names
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: normalize file names
+        run: |
+          set -e
+          git config user.name "amrsaiedai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm -r --ignore-unmatch .github/workflows/.github || true
+          for f in $(find . -maxdepth 1 -type f -regextype posix-extended -regex '\./[0-9]+-.*'); do
+            b=$(basename "$f")
+            git mv "$b" "${b#*-}"
+          done
+          git commit -m "Normalize file names"
+          git push
