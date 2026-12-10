@@ -50,7 +50,7 @@ const fday = x => iso(x).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo',
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const STATUS = { done: 'تم', progress: 'قيد التنفيذ', waiting: 'بانتظارك', blocked: 'متعثر', active: 'نشط', off: 'موقوف', published: 'منشور', script: 'سيناريو', approved: 'معتمد', idea: 'فكرة', building: 'بناء', frozen: 'مجمّد', archived: 'مؤرشف', deleted: 'محذوف', locked: 'مقفول', paused: 'واقف' };
 const stLabel = s => STATUS[s] || s || '—';
-const pill = s => `<span class="pill p-${esc(s)}">${esc(stLabel(s))}</span>`;
+const pill = s => s ? `<span class="pill p-${esc(s)}">${esc(stLabel(s))}</span>` : '';
 
 /* ---------- overlay: تغييرات الحالة + سجل الضغطات (محفوظة على الجهاز) ---------- */
 const OV_KEY = 'sv-ov-v1', ACT_KEY = 'sv-act-v1';
@@ -65,7 +65,7 @@ function logAct(id, title, kind, action) {
 }
 const ov = id => OV[id] || {};
 const stOf = it => (OV[it._id] && OV[it._id].status) || it.status;
-const isHidden = it => { const s = ov(it._id).state; return s === 'archived' || s === 'deleted'; };
+const isHidden = it => { const s = ov(it._id).state; return s === 'archived' || s === 'deleted' || it.state === 'archived' || it.state === 'hidden'; };
 const flag = it => { const s = ov(it._id).state; return s ? `<i class="tag tg-${esc(s)}">${esc(stLabel(s))}</i>` : ''; };
 
 /* ---------- registry ---------- */
@@ -135,7 +135,7 @@ const rowItem = (it, kind, opts) => {
 /* ---------- pages ---------- */
 function overview() {
   const t = tasks(), r = reqs();
-  const waiting = r.filter(x => stOf(x) === 'waiting').length + t.filter(x => stOf(x) === 'waiting').length;
+  const waiting = r.filter(x => stOf(x) === 'waiting').length;
   const blocked = r.filter(x => stOf(x) === 'blocked').length + t.filter(x => stOf(x) === 'blocked').length;
   const top = scored().slice(0, 3);
   const hid = KINDS.reduce((n, [k]) => n + allOf(k).filter(isHidden).length, 0);
@@ -318,7 +318,7 @@ function drawCard() {
 const LIST_DEFS = {
   projects: { title: 'المشاريع', k: 'projects', filter: () => projects() },
   tasks: { title: 'المهام المفتوحة', k: 'tasks', filter: () => openTasks() },
-  waiting: { title: 'مستني ردك', k: 'requests', filter: () => reqs().filter(r => stOf(r) === 'waiting').concat(tasks().filter(t => stOf(t) === 'waiting')) },
+  waiting: { title: 'مستني ردك', k: 'requests', filter: () => reqs().filter(r => stOf(r) === 'waiting') },
   blocked: { title: 'متعثر', k: 'requests', filter: () => reqs().filter(r => stOf(r) === 'blocked').concat(tasks().filter(t => stOf(t) === 'blocked')) },
   rules: { title: 'القواعد', k: 'rules', filter: () => rules() },
   videos: { title: 'الفيديوهات', k: 'videos', filter: () => vids() },
@@ -389,7 +389,7 @@ function openSheet(id, silent) {
     <div class="acts">${acts.map(([k, label, cls]) => `<button class="ab ${cls} ${(isStat && stOf(it) === k) || ov(it._id).state === k ? 'on' : ''}" data-act-id="${esc(it._id)}" data-act="${esc(k)}">${label}</button>`).join('')}
       ${ov(it._id).state || ov(it._id).status ? `<button class="ab undo" data-act-id="${esc(it._id)}" data-act="reset">رجّع زي الأول</button>` : ''}
     </div>
-    <p class="tiny muted" style="margin:10px 2px 0">كل ضغطة بتتسجل في السجل بالوقت، والتغيير محفوظ على جهازك.</p>
+    <p class="tiny muted" style="margin:10px 2px 0"><b style="color:#ffd166">التغيير محفوظ على جهازك — مش مربوط بالنظام.</b><br>كل ضغطة بتتسجل في السجل بالوقت، والتغيير بيظهر في التطبيق على الجهاز ده بس.</p>
   </div></div>`;
   if (!silent) logAct(it._id, titleOf(it), kind, "فتح تفاصيل: " + String(titleOf(it)).slice(0, 60));
   render(); // refresh page under the sheet
