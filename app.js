@@ -424,6 +424,7 @@ const ccChList = () => (CC().overview || {}).channels || [];
 const ccName = id => (ccChList().find(c => c.id === id) || {}).name || id;
 const CC_TABS = [['ov', 'القناتان'], ['board', 'الطابور'], ['cal', 'التقويم'], ['money', 'الأرباح'], ['pol', 'السياسات'], ['agents', 'الوكلاء'], ['vids', 'الفيديوهات'], ['log', 'السجل'], ['rep', 'التقرير']];
 const ccn = v => AR(Number(v) || 0);
+Object.assign(state, { ccTab: state.ccTab || 'ov', ccQ: state.ccQ || '', ccChId: state.ccChId || 'legends', ccFilter: state.ccFilter || 'all', ccLimit: state.ccLimit || 40 });
 const ccRow = (title, sub, right, attrs) => `<div class="row tap" ${attrs || ''}><div class="grow"><b>${esc(String(title || '').slice(0, 110))}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}<span class="chev">›</span></div>`;
 
 function ccTabsBar() {
