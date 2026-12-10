@@ -1,5 +1,6 @@
 const $ = s => document.querySelector(s);
 const AR = n => Number(n).toLocaleString('ar-EG');
+const LAT = n => Number(n).toLocaleString('en-US');
 const DAY = 86400000;
 const state = { data: null, stale: false, route: '/', q: '', filter: 'all', pv: 'cards', limit: 40, list: 'tasks', sheet: null };
 
@@ -141,10 +142,10 @@ function overview() {
   const hid = KINDS.reduce((n, [k]) => n + allOf(k).filter(isHidden).length, 0);
   return `
   <div class="grid">
-    <div class="card kpi t-cyan tap" data-kpi="projects"><b>${AR(projects().length)}</b><span>مشاريع</span><i class="hint">القايمة ›</i></div>
-    <div class="card kpi t-violet tap" data-kpi="tasks"><b>${AR(openTasks().length)}</b><span>مهام مفتوحة</span><i class="hint">القايمة ›</i></div>
-    <div class="card kpi t-warn tap" data-kpi="waiting"><b>${AR(waiting)}</b><span>مستني ردك</span><i class="hint">القايمة ›</i></div>
-    <div class="card kpi t-bad tap" data-kpi="blocked"><b>${AR(blocked)}</b><span>متعثر</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-cyan tap" data-kpi="projects"><b>${LAT(projects().length)}</b><span>مشاريع</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-violet tap" data-kpi="tasks"><b>${LAT(openTasks().length)}</b><span>مهام مفتوحة</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-warn tap" data-kpi="waiting"><b>${LAT(waiting)}</b><span>مستني ردك</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-bad tap" data-kpi="blocked"><b>${LAT(blocked)}</b><span>متعثر</span><i class="hint">القايمة ›</i></div>
   </div>
   <h2 class="sec">محتاج قرارك دلوقتي</h2>
   ${top.length ? `<div class="card">${top.map(x => `
@@ -260,8 +261,8 @@ function weekData() {
 function week() {
   const w = weekData(), max = Math.max(1, ...w.days.map(d => Math.max(d.added, d.closed)));
   return `<div class="grid">
-    <div class="card kpi t-cyan tap" data-kpi="log"><b>${AR(w.added)}</b><span>اتضاف في 7 أيام</span><i class="hint">السجل ›</i></div>
-    <div class="card kpi t-ok tap" data-kpi="log"><b>${AR(w.closed)}</b><span>اتقفل في 7 أيام</span><i class="hint">السجل ›</i></div>
+    <div class="card kpi t-cyan tap" data-kpi="log"><b>${LAT(w.added)}</b><span>اتضاف في 7 أيام</span><i class="hint">السجل ›</i></div>
+    <div class="card kpi t-ok tap" data-kpi="log"><b>${LAT(w.closed)}</b><span>اتقفل في 7 أيام</span><i class="hint">السجل ›</i></div>
   </div>
   <h2 class="sec">يوم بيوم</h2>
   <div class="card">${w.days.map(d => `<div class="row tap" data-kpi="log"><div class="grow"><b>${fday(d.d)}</b>
@@ -448,10 +449,10 @@ function ccOv() {
     <div class="bar"><i style="width:${Math.min(100, dayPct)}%"></i></div>
     <small class="muted" style="font-size:11px">الهدف: ${ccn((m.plan_target || {}).long)} فيلم طويل · ${ccn((m.plan_target || {}).short)} شورت</small></div>
   <div class="grid">
-    <div class="card kpi t-cyan tap" data-ccvfilter="published"><b>${ccn(tt.published)}</b><span>فيديو منشور</span><i class="hint">القايمة ›</i></div>
-    <div class="card kpi t-violet tap" data-ccvfilter="all"><b>${ccn(tt.videos_api)}</b><span>في الكتالوج</span><i class="hint">القايمة ›</i></div>
-    <div class="card kpi t-warn tap" data-cctab="board"><b>${ccn(tt.in_production)}</b><span>قيد الإنتاج</span><i class="hint">الطابور ›</i></div>
-    <div class="card kpi t-bad tap" data-ccvfilter="private"><b>${ccn(tt.published_private)}</b><span>نسخ Private</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-cyan tap" data-ccvfilter="published"><b>${LAT(tt.published||0)}</b><span>فيديو منشور</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-violet tap" data-ccvfilter="all"><b>${LAT(tt.videos_api||0)}</b><span>في الكتالوج</span><i class="hint">القايمة ›</i></div>
+    <div class="card kpi t-warn tap" data-cctab="board"><b>${LAT(tt.in_production||0)}</b><span>قيد الإنتاج</span><i class="hint">الطابور ›</i></div>
+    <div class="card kpi t-bad tap" data-ccvfilter="private"><b>${LAT(tt.published_private||0)}</b><span>نسخ Private</span><i class="hint">القايمة ›</i></div>
   </div>
   <h2 class="sec">القناتان</h2>
   <div class="grid">${ccChList().map(c => {
@@ -507,8 +508,8 @@ function ccBoard() {
   const cnt = {};
   (pr.stages || []).forEach(s => cnt[s.no] = s.c);
   return `<div class="grid">
-    <div class="card kpi t-cyan tap" data-ccvfilter="published"><b>${ccn(pr.published_public)}</b><span>منشور عام</span></div>
-    <div class="card kpi t-violet tap" data-ccvfilter="production"><b>${ccn(pr.in_production)}</b><span>قيد الإنتاج</span></div>
+    <div class="card kpi t-cyan tap" data-ccvfilter="published"><b>${LAT(pr.published_public||0)}</b><span>منشور عام</span></div>
+    <div class="card kpi t-violet tap" data-ccvfilter="production"><b>${LAT(pr.in_production||0)}</b><span>قيد الإنتاج</span></div>
   </div>
   <h2 class="sec">الطابور — ١٤ مرحلة</h2>
   <div class="card">${stages.map(s => {
@@ -531,8 +532,8 @@ function ccCal() {
   entries.forEach(e => { (byDay[e.day] = byDay[e.day] || []).push(e); });
   const days = Object.keys(byDay).sort();
   return `<div class="grid">
-    <div class="card kpi t-cyan tap" data-cctab="board"><b>${ccn(cal.days)}</b><span>يوم في الخطة</span></div>
-    <div class="card kpi t-violet tap" data-cctab="board"><b>${ccn(entries.length)}</b><span>سِتّ منشورة مجدولة</span></div>
+    <div class="card kpi t-cyan tap" data-cctab="board"><b>${LAT(cal.days||0)}</b><span>يوم في الخطة</span></div>
+    <div class="card kpi t-violet tap" data-cctab="board"><b>${LAT(entries.length)}</b><span>سِتّ منشورة مجدولة</span></div>
   </div>
   <h2 class="sec">التقويم — ${ccn(entries.length)} مدخل</h2>
   <div class="card">${days.map(d => {
